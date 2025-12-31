@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر CD - الإدارة المالية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #4338ca;
+            --secondary: #6366f1;
+            --success: #059669;
+            --danger: #dc2626;
+            --income-bg: #ecfdf5;
+            --income-text: #065f46;
+            --bg: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: #1e293b; padding-bottom: 30px; }
+
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 25px 20px 50px; text-align: center;
+            border-bottom-left-radius: 40px; border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 25px rgba(67, 56, 202, 0.2);
+        }
+        .app-header h1 { font-size: 1.8rem; font-weight: 900; }
+        .social-links { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+        .social-btn {
+            background: rgba(255, 255, 255, 0.2); color: white; padding: 6px 15px;
+            border-radius: 20px; text-decoration: none; font-size: 0.8rem; font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .container { padding: 0 15px; margin-top: -35px; }
+
+        /* Finance Section */
+        .finance-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
+        }
+        .finance-card {
+            background: white; padding: 15px; border-radius: 20px;
+            text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .finance-card.full { grid-column: span 2; background: var(--income-bg); border-color: var(--success); }
+        .finance-card b { display: block; font-size: 1.3rem; color: var(--primary); margin-bottom: 4px; }
+        .finance-card span { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
+        .finance-card.full b { color: var(--income-text); font-size: 1.6rem; }
+
+        /* Form Card */
+        .form-card {
+            background: white; padding: 20px; border-radius: 25px;
+            margin-bottom: 25px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .form-card h2 { font-size: 1.1rem; margin-bottom: 15px; color: var(--primary); }
+
+        .field { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+        input, select {
+            width: 100%; padding: 14px; border: 1.5px solid #e2e8f0;
+            border-radius: 15px; font-size: 1rem; background: #f8fafc; outline: none;
+        }
+        input:focus { border-color: var(--secondary); background: white; }
+
+        .btn-save {
+            width: 100%; padding: 16px; background: var(--primary);
+            color: white; border: none; border-radius: 15px;
+            font-weight: 900; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
+        }
+
+        /* Search & List */
+        .list-header { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; }
+        .search-input { flex: 1; border-radius: 15px; padding: 12px; }
+
+        .customer-item {
+            background: white; border-radius: 20px; padding: 20px;
+            margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border-right: 6px solid var(--secondary);
+        }
+        .customer-item.special { border-right-color: #f59e0b; background: #fffbeb; }
+        .customer-item.unpaid { border-right-color: var(--danger); }
+
+        .item-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .item-name { font-weight: 900; font-size: 1.1rem; }
+        .item-price { color: var(--success); font-weight: 800; }
+
+        .item-info { font-size: 0.9rem; color: #64748b; line-height: 1.7; }
+        .status-tag {
+            display: inline-block; padding: 3px 12px; border-radius: 8px;
+            font-size: 0.75rem; font-weight: 800; margin-top: 10px;
+        }
+        .tag-paid { background: #dcfce7; color: #15803d; }
+        .tag-unpaid { background: #fee2e2; color: #b91c1c; }
+
+        .actions {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;
+        }
+        .act-btn {
+            border: none; padding: 10px 0; border-radius: 12px;
+            color: white; font-size: 0.75rem; font-weight: 700; text-align: center;
+        }
+        .bg-wa { background: #22c55e; }
+        .bg-pay { background: var(--primary); }
+        .bg-img { background: #818cf8; }
+        .bg-del { background: #cbd5e1; color: #475569; }
+
+        /* Hidden Receipt */
+        #receipt-box { position: fixed; left: -9999px; }
+        .receipt { width: 400px; background: white; padding: 40px; text-align: center; border-radius: 30px; }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>متجر CD 💿</h1>
+        <p>الإدارة المالية والاشتراكات</p>
+        <div class="social-links">
+            <a href="https://www.instagram.com/8j_37?igsh=ZDl2Ym91dmt1OGgy" target="_blank" class="social-btn">انستقرام 📸</a>
+            <a href="https://wa.me/9647728257333" target="_blank" class="social-btn">واتساب 💬</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="finance-grid">
+            <div class="finance-card full">
+                <b id="f-month">0</b>
+                <span>الدخل الشهري الإجمالي (د.ع)</span>
+            </div>
+            <div class="finance-card">
+                <b id="f-today">0</b>
+                <span>الدخل اليومي</span>
+            </div>
+            <div class="finance-card" style="background: #fff;">
+                <b id="f-received" style="color: var(--success);">0</b>
+                <span>استلمت اليوم فعلياً</span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>➕ مشترك جديد</h2>
+            <div class="field">
+                <label>الخدمة</label>
+                <select id="in-service">
+                    <option value="ChatGPT Plus 🤖">ChatGPT Plus</option>
+                    <option value="Canva Pro 🎨">Canva Pro</option>
+                    <option value="CapCut Pro 🎬">CapCut Pro</option>
+                    <option value="YouTube Premium 📺">YouTube Premium</option>
+                    <option value="عضوية خاصة ⭐">عضوية مميزة</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>اسم الزبون</label>
+                <input type="text" id="in-name" placeholder="الاسم الثنائي">
+            </div>
+            <div class="field">
+                <label>رقم الواتساب</label>
+                <input type="tel" id="in-phone" placeholder="07xxxxxxxx">
+            </div>
+            <div class="field">
+                <label>المبلغ (دينار)</label>
+                <input type="number" id="in-price" value="15000">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="field" style="flex:1">
+                    <label>المدة</label>
+                    <select id="in-dur" onchange="updateDate()">
+                        <option value="1">شهري</option>
+                        <option value="3">3 أشهر</option>
+                        <option value="12">سنوي</option>
+                    </select>
+                </div>
+                <div class="field" style="flex:1">
+                    <label>ينتهي في</label>
+                    <input type="date" id="in-end" disabled>
+                </div>
+            </div>
+            <button class="btn-save" onclick="save()">حفظ البيانات ✅</button>
+        </div>
+
+        <div class="list-header">
+            <input type="text" id="search" class="search-input" placeholder="🔍 ابحث بالاسم..." oninput="render()">
+        </div>
+
+        <div id="customer-list">
+            </div>
+    </div>
+
+    <div id="receipt-box">
+        <div id="receipt-area" class="receipt">
+            <h1 style="color:var(--primary); margin-bottom:10px;">متجر CD</h1>
+            <p style="color:#666;">وصل اشتراك إلكتروني</p>
+            <hr style="margin:20px 0; border:dashed 1px #ccc;">
+            <div id="receipt-text" style="text-align: right; line-height: 2; font-size: 1.2rem;"></div>
+            <hr style="margin:20px 0; border:dashed 1px #ccc;">
+            <p>للتواصل: 07728257333</p>
+            <p>Instagram: 8j_37</p>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('cd_finance_db')) || [];
+
+        // Set Default End Date
+        updateDate();
+
+        function updateDate() {
+            let d = new Date();
+            let m = parseInt(document.getElementById('in-dur').value);
+            d.setMonth(d.getMonth() + m);
+            document.getElementById('in-end').value = d.toISOString().split('T')[0];
+        }
+
+        function save() {
+            const name = document.getElementById('in-name').value;
+            const phone = document.getElementById('in-phone').value;
+            const price = document.getElementById('in-price').value;
+
+            if(!name || !phone) return alert("يرجى إكمال البيانات");
+
+            const entry = {
+                id: crypto.randomUUID(),
+                name, phone, price,
+                service: document.getElementById('in-service').value,
+                end: document.getElementById('in-end').value,
+                dateAdded: new Date().toISOString().split('T')[0],
+                monthKey: new Date().toISOString().substring(0, 7), // YYYY-MM
+                isPaid: false,
+                paymentDate: null
+            };
+
+            db.unshift(entry);
+            localStorage.setItem('cd_finance_db', JSON.stringify(db));
+            document.getElementById('in-name').value = '';
+            document.getElementById('in-phone').value = '';
+            render();
+        }
+
+        function togglePay(id) {
+            let i = db.findIndex(x => x.id === id);
+            db[i].isPaid = !db[i].isPaid;
+            db[i].paymentDate = db[i].isPaid ? new Date().toISOString().split('T')[0] : null;
+            localStorage.setItem('cd_finance_db', JSON.stringify(db));
+            render();
+        }
+
+        function render() {
+            const list = document.getElementById('customer-list');
+            const q = document.getElementById('search').value.toLowerCase();
+            list.innerHTML = '';
+
+            const today = new Date().toISOString().split('T')[0];
+            const thisMonth = new Date().toISOString().substring(0, 7);
+
+            let dayIncome = 0; // دخل المسجلين اليوم
+            let monthIncome = 0; // دخل المسجلين هذا الشهر
+            let dayReceived = 0; // ما تم استلامه اليوم فعلياً
+
+            db.forEach(c => {
+                // الحسابات المالية
+                let p = parseInt(c.price) || 0;
+                if(c.isPaid) {
+                    if(c.monthKey === thisMonth) monthIncome += p;
+                    if(c.dateAdded === today) dayIncome += p;
+                    if(c.paymentDate === today) dayReceived += p;
+                }
+
+                // عرض القائمة مع البحث
+                if(c.name.toLowerCase().includes(q) || c.phone.includes(q)) {
+                    const card = document.createElement('div');
+                    card.className = `customer-item ${!c.isPaid ? 'unpaid' : ''} ${c.service.includes('⭐') ? 'special' : ''}`;
+                    card.innerHTML = `
+                        <div class="item-head">
+                            <span class="item-name">${c.name}</span>
+                            <span class="item-price">${parseInt(c.price).toLocaleString()} د.ع</span>
+                        </div>
+                        <div class="item-info">
+                            <div>الخدمة: <b>${c.service}</b></div>
+                            <div>ينتهي في: <b>${c.end}</b></div>
+                            <span class="status-tag ${c.isPaid?'tag-paid':'tag-unpaid'}">${c.isPaid?'تم الدفع ✅':'لم يدفع بعد ❌'}</span>
+                        </div>
+                        <div class="actions">
+                            <button class="act-btn bg-pay" onclick="togglePay('${c.id}')">${c.isPaid?'إلغاء':'دفع'}</button>
+                            <button class="act-btn bg-wa" onclick="sendWA('${c.id}')">واتساب</button>
+                            <button class="act-btn bg-img" onclick="snap('${c.id}')">وصل</button>
+                            <button class="act-btn bg-del" onclick="del('${c.id}')">حذف</button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                }
+            });
+
+            // تحديث لوحة التحكم المالية
+            document.getElementById('f-month').innerText = monthIncome.toLocaleString();
+            document.getElementById('f-today').innerText = dayIncome.toLocaleString();
+            document.getElementById('f-received').innerText = dayReceived.toLocaleString();
+        }
+
+        function sendWA(id) {
+            let c = db.find(x => x.id === id);
+            let p = c.phone.replace(/\s+/g, '');
+            if(p.startsWith('0')) p = '964' + p.substring(1);
+            let msg = `*متجر CD* 💿\nالزبون: ${c.name}\nالخدمة: ${c.service}\nتاريخ الانتهاء: ${c.end}\nالمبلغ: ${c.price} د.ع\nالحالة: ${c.isPaid?'تم الدفع ✅':'بانتظار التحويل ❌'}`;
+            window.open(`https://wa.me/${p}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function snap(id) {
+            let c = db.find(x => x.id === id);
+            document.getElementById('receipt-text').innerHTML = `
+                <p>الاسم: <b>${c.name}</b></p>
+                <p>الخدمة: <b>${c.service}</b></p>
+                <p>تاريخ الانتهاء: <b>${c.end}</b></p>
+                <p>المبلغ: <b>${c.price} دينار عراقي</b></p>
+                <p>الحالة: <b>${c.isPaid?'مدفوع ✅':'غير مدفوع'}</b></p>
+            `;
+            html2canvas(document.getElementById('receipt-area')).then(canvas => {
+                let a = document.createElement('a');
+                a.download = `وصل-${c.name}.png`;
+                a.href = canvas.toDataURL();
+                a.click();
+            });
+        }
+
+        function del(id) {
+            if(confirm("حذف الزبون؟")) {
+                db = db.filter(x => x.id !== id);
+                localStorage.setItem('cd_finance_db', JSON.stringify(db));
+                render();
+            }
+        }
+
+        // Initial Render
+        render();
+    </script>
+</body>
+</html>
